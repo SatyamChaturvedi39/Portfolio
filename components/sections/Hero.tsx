@@ -188,6 +188,7 @@ export default function Hero() {
       {/* Subtitle + typed role */}
       <p
         ref={subRef}
+        className="hero-subtitle"
         style={{
           fontFamily: "var(--font-mono)",
           fontSize: "clamp(0.72rem, 1.2vw, 0.88rem)",
@@ -201,7 +202,7 @@ export default function Hero() {
           textAlign: "center",
         }}
       >
-        MSc AI &amp; ML · Christ University &nbsp;·&nbsp; <TypedRole />
+        MSc AI &amp; ML · Christ University<span className="hero-separator"> &nbsp;·&nbsp; </span><TypedRole />
       </p>
 
       {/* CTA buttons */}

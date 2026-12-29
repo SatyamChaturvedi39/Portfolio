@@ -187,10 +187,10 @@ export default function Experience() {
 
       <style>{`
         @media (max-width: 860px) {
-          .tl-line { left: 24px !important; }
+          .tl-bg-line { left: 24px !important; }
           .tl-line-glow { left: 24px !important; }
           .tl-icon-node { left: 24px !important; }
-          #experience [style*="flex"] {
+          #experience .tl-row {
             justify-content: flex-start !important;
             padding: 0 0 0 64px !important;
           }

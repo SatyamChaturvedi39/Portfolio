@@ -1,152 +1,65 @@
 "use client";
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { gsap } from "gsap";
 import { scaleIn, fadeSlideUp } from "@/lib/motionVariants";
 
-/* ── SVG mockup visuals ── */
-function NBAMockup() {
-  return (
-    <svg viewBox="0 0 320 200" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.45 }} fill="none">
-      {/* Bar chart */}
-      <rect x="20" y="110" width="28" height="70" rx="3" fill="#7c3aed" opacity=".7"/>
-      <rect x="60" y="80" width="28" height="100" rx="3" fill="#a78bfa" opacity=".75"/>
-      <rect x="100" y="50" width="28" height="130" rx="3" fill="#7c3aed"/>
-      <rect x="140" y="65" width="28" height="115" rx="3" fill="#a78bfa" opacity=".75"/>
-      <rect x="180" y="30" width="28" height="150" rx="3" fill="#c4b5fd"/>
-      <rect x="220" y="20" width="28" height="160" rx="3" fill="#a78bfa"/>
-      <rect x="260" y="45" width="28" height="135" rx="3" fill="#7c3aed" opacity=".8"/>
-      {/* Trend line */}
-      <polyline points="34,108 74,78 114,48 154,63 194,28 234,18 274,43"
-        stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity=".7"/>
-      <circle cx="234" cy="18" r="4.5" fill="#fff"/>
-      {/* Accuracy badge */}
-      <rect x="170" y="152" width="130" height="22" rx="4" fill="rgba(124,58,237,0.18)" stroke="rgba(124,58,237,0.4)" strokeWidth="1"/>
-      <text x="182" y="167" fontSize="9" fill="#a78bfa" fontFamily="monospace">92% ACCURACY · XGBOOST</text>
-    </svg>
-  );
-}
-
-function LogisticsMockup() {
-  return (
-    <svg viewBox="0 0 320 200" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.42 }} fill="none">
-      {/* Map grid */}
-      {[0,1,2,3,4].map(i => (
-        <line key={`h${i}`} x1="20" y1={30+i*36} x2="300" y2={30+i*36} stroke="#06b6d4" strokeWidth=".5" opacity=".2"/>
-      ))}
-      {[0,1,2,3,4,5,6].map(i => (
-        <line key={`v${i}`} x1={20+i*46} y1="20" x2={20+i*46} y2="175" stroke="#06b6d4" strokeWidth=".5" opacity=".2"/>
-      ))}
-      {/* Route path */}
-      <polyline points="55,148 110,112 160,95 210,65 265,42"
-        stroke="#06b6d4" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 3" opacity=".8"/>
-      {/* Driver icon */}
-      <circle cx="160" cy="95" r="8" fill="#06b6d4" opacity=".7"/>
-      <circle cx="160" cy="95" r="14" stroke="#06b6d4" strokeWidth="1.5" opacity=".3"/>
-      {/* Origin / destination */}
-      <circle cx="55" cy="148" r="5" fill="#a78bfa"/>
-      <circle cx="265" cy="42" r="5" fill="#06b6d4"/>
-      {/* LLM badge */}
-      <rect x="60" y="158" width="140" height="20" rx="4" fill="rgba(6,182,212,0.14)" stroke="rgba(6,182,212,0.35)" strokeWidth="1"/>
-      <text x="72" y="171" fontSize="8.5" fill="#06b6d4" fontFamily="monospace">LLAMA 3.1 · GPS TRACKING</text>
-    </svg>
-  );
-}
-
-function RAGMockup() {
-  return (
-    <svg viewBox="0 0 320 200" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.42 }} fill="none">
-      {/* Two columns representing Vector vs Vectorless RAG */}
-      <rect x="30" y="30" width="110" height="130" rx="6" stroke="#a78bfa" strokeWidth="1.2" strokeDasharray="5 3"/>
-      <rect x="180" y="30" width="110" height="130" rx="6" stroke="#06b6d4" strokeWidth="1.2" strokeDasharray="5 3"/>
-      <text x="55" y="52" fontSize="8" fill="#a78bfa" fontFamily="monospace" opacity=".8">VECTOR RAG</text>
-      <text x="188" y="52" fontSize="8" fill="#06b6d4" fontFamily="monospace" opacity=".8">VECTORLESS RAG</text>
-      {/* Bars for comparison */}
-      <rect x="55" y="110" width="60" height="36" rx="3" fill="#a78bfa" opacity=".35"/>
-      <rect x="200" y="122" width="60" height="24" rx="3" fill="#06b6d4" opacity=".35"/>
-      {/* Labels */}
-      <text x="60" y="106" fontSize="7" fill="#a78bfa" fontFamily="monospace" opacity=".7">92% acc</text>
-      <text x="202" y="118" fontSize="7" fill="#06b6d4" fontFamily="monospace" opacity=".7">78% acc</text>
-      {/* Query arrow */}
-      <line x1="160" y1="95" x2="175" y2="95" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" markerEnd="url(#arr)"/>
-      <text x="78" y="180" fontSize="8.5" fill="#a78bfa" fontFamily="monospace" opacity=".6">RAG BENCHMARKING PLATFORM</text>
-    </svg>
-  );
-}
-
-function ExamMockup() {
-  return (
-    <svg viewBox="0 0 320 200" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.4 }} fill="none">
-      {/* Detection box */}
-      <rect x="90" y="22" width="140" height="150" rx="4" stroke="#d946ef" strokeWidth="1.5" strokeDasharray="7 4"/>
-      {/* Face circle */}
-      <circle cx="160" cy="85" r="38" stroke="#d946ef" strokeWidth="1.5"/>
-      {/* Eyes */}
-      <circle cx="147" cy="77" r="6" fill="#d946ef" opacity=".5"/>
-      <circle cx="173" cy="77" r="6" fill="#d946ef" opacity=".5"/>
-      {/* Smile */}
-      <path d="M146 97 Q160 109 174 97" stroke="#d946ef" strokeWidth="1.8" strokeLinecap="round"/>
-      {/* Scan line */}
-      <line x1="90" y1="85" x2="230" y2="85" stroke="#d946ef" strokeWidth="1" opacity=".35" strokeDasharray="4 3"/>
-      {/* Corner markers */}
-      {([[90,22],[230,22],[90,172],[230,172]] as [number,number][]).map(([x,y],i)=>(
-        <circle key={i} cx={x} cy={y} r="3.5" fill="#d946ef" opacity=".8"/>
-      ))}
-      {/* Runner up badge */}
-      <rect x="64" y="178" width="192" height="18" rx="4" fill="rgba(217,70,239,0.14)" stroke="rgba(217,70,239,0.35)" strokeWidth="1"/>
-      <text x="78" y="190" fontSize="8.5" fill="#d946ef" fontFamily="monospace">🏆 RUNNER UP · ELIXIR 2024</text>
-    </svg>
-  );
-}
-
 const projects = [
   {
-    num: "01",
+    title: "ExamNinja — AI Proctoring",
+    desc: "Our timed exam platform checks identity by webcam, detects tab switches and scores submitted answers. I worked on session handling so students cannot reopen a previous exam screen with the browser's Back button.",
+    tags: ["Flask", "Python", "JavaScript", "MongoDB"],
+    image: "/projects/examninja.webp",
+    link: "https://github.com/SatyamChaturvedi39/ExamNinja",
+  },
+  {
+    title: "Tesseract — AI Chief of Staff",
+    desc: "Tesseract records what a team decides in meetings, tracks who owns each task and flags decisions that conflict with earlier agreements.",
+    tags: ["AI Assistant", "Neo4j", "Qdrant", "Lyzr"],
+    image: "/projects/tesseract.webp",
+    link: "https://tesseract-web-py1g.onrender.com/",
+    action: "Open live demo",
+  },
+  {
     title: "NBA Trade Analyzer",
-    desc: "Trained an XGBoost model on 5 seasons of NBA data to predict post-trade player scoring at 92% accuracy. Features Monte Carlo win simulations, SHAP explainability, and a React dashboard for composite Trade Score evaluation.",
+    desc: "Fans can swap players between two rosters and compare projected wins using Monte Carlo simulations. I worked on our team's React trade builder, input validation and SHAP explanations for player forecasts.",
     tags: ["React", "Flask", "XGBoost", "SHAP", "MongoDB"],
-    glow: "rgba(255,255,255,0.12)",
-    Mockup: NBAMockup,
+    image: "/projects/nba-finals.webp",
+    photo: {
+      title: "LeBron James vs. Steph Curry",
+      author: "Erik Drost",
+      source: "https://commons.wikimedia.org/wiki/File:LeBron_James_vs._Steph_Curry_(27676810241).jpg",
+      license: "CC BY 2.0",
+      licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+    },
     link: "https://github.com/SatyamChaturvedi39/NBA-Trade-Analyser",
   },
   {
-    num: "02",
     title: "Digvijay Express — Shipment Tracker",
-    desc: "Production B2B logistics mobile app with live GPS tracking over WebSockets and Meta Llama 3.1 70B powering natural-language SQL queries against live shipment data. Full FastAPI backend with JWT auth & rate limiting.",
-    tags: ["React Native", "TypeScript", "FastAPI", "PostgreSQL", "Llama 3.1"],
-    glow: "rgba(255,255,255,0.1)",
-    Mockup: LogisticsMockup,
+    desc: "Customers can follow a shipment from pickup to delivery. I built the tracking screen to receive GPS updates over WebSockets, check for missed updates every 10 seconds and flag locations older than 10 minutes.",
+    tags: ["React Native", "TypeScript", "FastAPI", "PostgreSQL", "WebSockets"],
+    image: "/projects/shipment-tracker.webp",
     link: "https://github.com/SatyamChaturvedi39/DGVJ-Shipment-Tracker",
   },
   {
-    num: "03",
-    title: "RAG Arena",
-    desc: "AI research platform benchmarking Vector RAG against Vectorless RAG in parallel on the same query. PDF ingestion pipeline generates both vector embeddings and hierarchical document trees for live accuracy comparison.",
-    tags: ["Python", "FastAPI", "React", "PostgreSQL", "Groq API"],
-    glow: "rgba(255,255,255,0.11)",
-    Mockup: RAGMockup,
+    title: "RAG-Arena",
+    desc: "Ask one question about a PDF and compare answers from vector search and document tree navigation. I built a side-by-side view where users can inspect retrieved passages, compare response times and vote on the answers.",
+    tags: ["Python", "FastAPI", "React", "pgvector", "Groq API"],
+    image: "/projects/rag-arena.webp",
     link: "https://github.com/SatyamChaturvedi39/RAG-Arena",
-  },
-  {
-    num: "04",
-    title: "ExamNinja — AI Proctoring",
-    desc: "Secure online exam platform with live face recognition via InsightFace, tab-switch detection, auto-submission, and a real-time invigilator dashboard over WebSocket. Runner Up at ELIXIR 2024.",
-    tags: ["Flask", "Python", "OpenCV", "MongoDB", "SocketIO"],
-    glow: "rgba(255,255,255,0.09)",
-    Mockup: ExamMockup,
-    link: "https://github.com/SatyamChaturvedi39/ExamNinja",
   },
 ];
 
 function ProjectCard({
-  num, title, desc, tags, glow, Mockup, link, index,
+  title, desc, tags, image, photo, link, action = "View on GitHub", index,
 }: typeof projects[0] & { index: number }) {
-  const cardRef = useRef<HTMLAnchorElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
 
   // 3D tilt on mouse move
   useEffect(() => {
     const el = cardRef.current;
-    if (!el) return;
+    if (!el || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     const onMove = (e: MouseEvent) => {
       const rect = el.getBoundingClientRect();
@@ -180,34 +93,28 @@ function ProjectCard({
   }, []);
 
   return (
-    <motion.a
+    <motion.article
       ref={cardRef}
-      href={link}
-      target="_blank"
-      rel="noreferrer"
       className="proj-card card-accent proj-card-3d"
       variants={fadeSlideUp}
       custom={index % 2}
       style={{ transformStyle: "preserve-3d" }}
     >
-      {/* Mockup image area */}
-      <div className="proj-card-img">
-        <div className="proj-card-grid" />
-        <div
-          className="proj-card-glow"
-          style={{
-            width: "55%", height: "55%",
-            background: `radial-gradient(circle, ${glow} 0%, transparent 70%)`,
-            top: "5%", left: "20%",
-          }}
+      <div className={photo ? "proj-card-img proj-photo" : "proj-card-img"}>
+        <Image
+          src={image}
+          alt={photo?.title ?? ""}
+          fill
+          sizes="(max-width: 768px) 94vw, 47vw"
+          style={{ objectFit: "cover", objectPosition: photo ? "center 5%" : "center" }}
         />
-        <Mockup />
         <span
+          aria-hidden="true"
           style={{
             fontFamily: "var(--font-display)",
             fontSize: "clamp(2rem, 5vw, 2.8rem)",
             fontWeight: 900,
-            color: "rgba(255,255,255,0.05)",
+            color: "rgba(255,255,255,0.22)",
             position: "absolute",
             bottom: "0.6rem",
             right: "1rem",
@@ -215,50 +122,51 @@ function ProjectCard({
             letterSpacing: "-0.02em",
           }}
         >
-          {num}
+          {String(index + 1).padStart(2, "0")}
         </span>
       </div>
 
       {/* Card info */}
-      <div style={{ padding: "1rem 1.25rem 1.25rem", display: "flex", flexDirection: "column", flex: 1 }}>
+      <div className="proj-info">
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", marginBottom: "0.65rem" }}>
           {tags.map((t) => <span key={t} className="proj-tag">{t}</span>)}
         </div>
 
-        <h3 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.4rem", lineHeight: 1.2 }}>
+        <h3>
           {title}
         </h3>
 
-        <p style={{ fontSize: "0.79rem", color: "rgba(255,255,255,0.5)", lineHeight: 1.7, flex: 1 }}>
-          {desc}
-        </p>
+        <p>{desc}</p>
 
-        <div
-          className="proj-link-inner"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.4rem",
-            marginTop: "0.85rem",
-            fontSize: "0.72rem",
-            fontWeight: 500,
-            color: "rgba(255,255,255,0.35)",
-            transition: "color 0.2s",
-          }}
-        >
-          View on GitHub
-          <svg
-            width="13" height="13"
-            viewBox="0 0 24 24"
-            fill="none" stroke="currentColor" strokeWidth="2.5"
-            className="proj-link-arrow"
-            style={{ transition: "transform 0.25s ease" }}
+        <div className="proj-actions">
+          <a
+            href={link}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${action} — ${title}`}
+            className="proj-link-inner"
           >
-            <path d="M7 17L17 7M7 7h10v10"/>
-          </svg>
+            {action}
+            <svg
+              aria-hidden="true"
+              width="13" height="13"
+              viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" strokeWidth="2.5"
+              className="proj-link-arrow"
+              style={{ transition: "transform 0.25s ease" }}
+            >
+              <path d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </a>
+          {photo && (
+            <small className="proj-credit">
+              Photo by <a href={photo.source} target="_blank" rel="noreferrer" title={photo.title}>{photo.author}</a>
+              {" · "}<a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a> · cropped
+            </small>
+          )}
         </div>
       </div>
-    </motion.a>
+    </motion.article>
   );
 }
 
@@ -281,15 +189,80 @@ export default function Projects() {
         }}
       >
         {projects.map((p, i) => (
-          <ProjectCard key={p.num} {...p} index={i} />
+          <ProjectCard key={p.link} {...p} index={i} />
         ))}
       </motion.div>
 
       <style>{`
+        .proj-card { position: relative; min-width: 0; }
+        .proj-photo::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(transparent 68%, rgba(0,0,0,0.6));
+          pointer-events: none;
+        }
+        .proj-info {
+          display: flex;
+          flex: 1;
+          flex-direction: column;
+          padding: 1rem 1.25rem 1.25rem;
+        }
+        .proj-info h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem; line-height: 1.2; }
+        .proj-info p { font-size: 0.79rem; color: rgba(255,255,255,0.68); line-height: 1.7; }
+        .proj-actions {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 0.4rem 1rem;
+          margin-top: auto;
+          padding-top: 0.85rem;
+        }
+        .proj-link-inner {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          font-size: 0.72rem;
+          font-weight: 500;
+          color: rgba(255,255,255,0.72);
+          transition: color 0.2s;
+        }
+        /* The whole card opens the project. Photo credits stay independently clickable. */
+        .proj-link-inner::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: 2;
+          border-radius: 20px;
+        }
+        .proj-link-inner:focus-visible::after { outline: 2px solid white; outline-offset: -3px; }
+        .proj-credit { font-size: 0.68rem; color: #aaa; }
+        .proj-credit a { position: relative; z-index: 3; text-decoration: underline; text-underline-offset: 3px; }
+        .proj-credit a:hover { color: white; }
+        @media (min-width: 769px) {
+          .projects-grid > .proj-card:first-child:nth-last-child(odd) {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+          }
+          .projects-grid > .proj-card:first-child:nth-last-child(odd) .proj-info {
+            padding: clamp(1.25rem, 3vw, 3rem);
+          }
+        }
         .proj-card:hover .proj-link-inner { color: rgba(255,255,255,0.9); }
         .proj-card:hover .proj-link-arrow { transform: translate(3px,-3px); color: var(--color-cyan); }
-        @media (max-width: 580px) {
-          #projects > div:last-child { grid-template-columns: 1fr !important; }
+        @media (max-width: 768px) {
+          #projects { padding-block: 4.5rem !important; }
+          .projects-grid { gap: 1.25rem !important; }
+          .proj-info { padding: 1rem clamp(1rem, 4.5vw, 1.5rem) 1.15rem; }
+          .proj-info h3 { font-size: 1.125rem; line-height: 1.3; text-wrap: balance; }
+          .proj-info p { font-size: 0.9rem; line-height: 1.55; color: #c3c3c3; }
+          .proj-info .proj-tag { font-size: 0.625rem; padding: 0.2rem 0.55rem; color: #bcbcbc; }
+          .proj-link-inner { font-size: 0.84rem; color: #eee; }
+          .proj-credit { font-size: 0.72rem; }
+          .proj-credit a { display: inline-block; line-height: 1.6rem; }
         }
       `}</style>
     </section>
